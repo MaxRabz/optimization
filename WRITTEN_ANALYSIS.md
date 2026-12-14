@@ -37,7 +37,7 @@ Random,write-back,no-write-allocate,21176,712,596,593,701,92538
 
 Which replacement policy did you choose in `choose_cache_configuration`? Use your measured hits, misses, and evictions to explain why it was appropriate for this workload. If two policies tied, explain why the access pattern made their decisions equivalent.
 
-I chose FIFO but you can see that FIFO and LRU were literally identical for their hits misses and evictions in all cases being entirely dependant upon the choice for allocation policy to make any differences at all with the write policy being meaningless for these 3 metrics. As opposed to Random which regardless of any other factors had less hits more misses and usually more evictions this makes Random the clear loser here
+I chose FIFO but you can see that FIFO and LRU were literally identical for their hits misses and evictions in all cases being entirely dependant upon the choice for allocation policy to make any differences at all with the write policy being meaningless for these 3 metrics. As opposed to Random which regardless of any other factors had less hits more misses and usually more evictions this makes Random the clear loser here. The reason FIFO and LRU are identical is because this method doesnt really go back to recheck any data so that makes these two identical since old data is not rechecked so theres no difference between them, even though we recheck the values since if values was evicted during delta it would be evicted for either fifo or lru and if it wasn't evicted during delta it wont be evicted before we never intend to look at it again. Random on the other hand may could evict this line at byte 30 of 64 and then thats sucks and need to go grab the line back from cache
 
 ## 4. Write policy
 
