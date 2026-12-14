@@ -100,7 +100,10 @@ void cache_access(Cache *cache, int byte_address, int is_write) {
                 else if (cache->replacement_policy == 1) slot = choose_lru(cache);
                 else slot = choose_random(cache);
 
-                if (cache->lines[slot].dirty) cache->write_backs++;
+                if (cache->lines[slot].dirty) {
+                    cache->write_backs++;
+                    cache->lower_level_writes++;
+                }
                 cache->evictions++;
             }
 
@@ -121,5 +124,11 @@ void cache_access(Cache *cache, int byte_address, int is_write) {
 
 void cache_flush(Cache *cache) {
     /* TODO */
-    (void)cache;
+    for (int i = 0; i < cache->capacity; i++) {
+        if (cache->lines[i].dirty) {
+            cache->write_backs++;
+            cache->lower_level_writes++;
+            cache->lines[i].dirty = 0;
+        }
+    }
 }
