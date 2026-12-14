@@ -37,20 +37,33 @@ int cache_find_line(const Cache *cache, int line_number) {
 
 int choose_fifo(const Cache *cache) {
     /* TODO */
-    (void)cache;
-    return -1;
+    int time = cache->lines[0].inserted_at;
+    int returnIndex = 0;
+    for (int i = 1; i < cache->capacity; i++) {
+        if (cache->lines[i].inserted_at < time) {
+            time = cache->lines[i].inserted_at;
+            returnIndex = i;
+        }
+    }
+    return returnIndex;
 }
 
 int choose_lru(const Cache *cache) {
     /* TODO */
-    (void)cache;
-    return -1;
+    int time = cache->lines[0].last_used_at;
+    int returnIndex = 0;
+    for (int i = 1; i < cache->capacity; i++) {
+        if (cache->lines[i].last_used_at < time) {
+            time = cache->lines[i].last_used_at;
+            returnIndex = i;
+        }
+    }
+    return returnIndex;
 }
 
 int choose_random(Cache *cache) {
     /* TODO */
-    (void)cache;
-    return -1;
+    return supplied_random_slot(cache);
 }
 
 void cache_access(Cache *cache, int byte_address, int is_write) {
@@ -83,8 +96,8 @@ void cache_access(Cache *cache, int byte_address, int is_write) {
             }
 
             if (slot == -1) {
-                if (cache->replacement_policy == 1) slot = choose_fifo(cache);
-                else if (cache->replacement_policy == 2) slot = choose_lru(cache);
+                if (cache->replacement_policy == 0) slot = choose_fifo(cache);
+                else if (cache->replacement_policy == 1) slot = choose_lru(cache);
                 else slot = choose_random(cache);
 
                 if (cache->lines[slot].dirty) cache->write_backs++;
