@@ -5,8 +5,8 @@ void process_grid_optimized_simulated(Tile *grid,
                                       int columns,
                                       Cache *cache) {
     /* TODO */
-    for (int column = 0; column < columns; column++) {
-        for (int row = 0; row < rows; row++) {
+    for (int row = 0; row < rows; row++) {
+        for (int column = 0; column < columns; column++) {
             Tile *tile = &grid[row * columns + column];
             int sum = 0;
 

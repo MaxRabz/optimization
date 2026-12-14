@@ -19,18 +19,18 @@ make policy-report
 Paste the twelve result rows below.
 
 ```text
-FIFO,write-through,write-allocate,20808,1080,1072,0,8064,479088
-FIFO,write-through,no-write-allocate,20772,1116,1000,0,8064,480888
-FIFO,write-back,write-allocate,20808,1080,1072,1080,1080,129888
-FIFO,write-back,no-write-allocate,20772,1116,1000,1008,1116,133488
-LRU,write-through,write-allocate,20808,1080,1072,0,8064,479088
-LRU,write-through,no-write-allocate,20772,1116,1000,0,8064,480888
-LRU,write-back,write-allocate,20808,1080,1072,1080,1080,129888
-LRU,write-back,no-write-allocate,20772,1116,1000,1008,1116,133488
-Random,write-through,write-allocate,20747,1141,1133,0,8064,482138
-Random,write-through,no-write-allocate,20710,1178,1062,0,8064,483988
-Random,write-back,write-allocate,20747,1141,1133,1104,1104,134138
-Random,write-back,no-write-allocate,20710,1178,1062,1039,1147,138138
+FIFO,write-through,write-allocate,21348,540,532,0,8064,452088
+FIFO,write-through,no-write-allocate,21240,648,532,0,8064,457488
+FIFO,write-back,write-allocate,21348,540,532,540,540,75888
+FIFO,write-back,no-write-allocate,21240,648,532,540,648,86688
+LRU,write-through,write-allocate,21348,540,532,0,8064,452088
+LRU,write-through,no-write-allocate,21240,648,532,0,8064,457488
+LRU,write-back,write-allocate,21348,540,532,540,540,75888
+LRU,write-back,no-write-allocate,21240,648,532,540,648,86688
+Random,write-through,write-allocate,21284,604,596,0,8064,455288
+Random,write-through,no-write-allocate,21176,712,596,0,8064,460688
+Random,write-back,write-allocate,21284,604,596,593,593,81738
+Random,write-back,no-write-allocate,21176,712,596,593,701,92538
 ```
 
 ## 3. Replacement policy
@@ -55,10 +55,13 @@ I chose write-allocate since it consistenly produced higher hits and lower misse
 
 Compare the supplied naive simulated workload with your optimized simulated workload. Explain how your order of accesses changed temporal and spatial locality.
 
+My simulated workload did 2 major things differently from the naive approach. The first 1 was to condense the 3 loops into 1 singular loop and calculate the sum while changing the values and then edit both checksum and the dirty bit in the same pass through. The 2nd was to switch the rows and columns loops so we loop through all columns before increasing the row. The 1st change helped with temporal locality since now sum is += the new value data and that is already loaded into cache when you read it and wrote to it so since now we are doing all steps in the same loop dont need to reload this data into cache again later in a new loop. Both of these changes improved things with regards to spacial locality. The 1st helped since the checksum value and the dirty bit are generally in the same cache line as that tiles value and delta arrays so they would be grabbed as well when loading values/delta into cache. The 2nd helped since columns are next to each other in memory whereas rows are signifigantly farther apart so when going through columns before editing rows its data may have been grabbed in a earlier cache miss whereas a different row was almost certainly not.
 
 ## 7. 2D traversal
 
 Explain how the real C grid is laid out in memory. Compare the address jump made by moving to the next column with the address jump made by moving to the next row while keeping the same column.
+
+A real C grid is grid[0][0],...,grid[0][n], grid[1][0],...,grid[1][n],..... and so on. So by jumping collumn to collumn you jump from tile struct directly to the next one in memory instead of n memory spaces later if you went to the next row. 
 
 ## 8. Loop unrolling
 
