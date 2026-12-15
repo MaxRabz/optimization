@@ -67,6 +67,8 @@ A real C grid is grid[0][0],...,grid[0][n], grid[1][0],...,grid[1][n],..... and 
 
 What loop-control work is performed once per four values in your unrolled checksum but once per value in a normal scalar loop?
 
+the cmp and jmp condition are performed at every single iteration, in a once per value loop it would be performed for each value but are in the unrolled version performed only once per 4 values. Additionally in the loop you have to update the register you are using to check the numbr of times the loop has run every iteration where here while you have to do just as many register + operations you only have to store that new value once per 4 values. 
+
 ## 9. SIMD
 
 How many `short` lanes are processed by your 128-bit SSE2 operation? Why do the final four lanes need separate scalar handling?
