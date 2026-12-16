@@ -35,8 +35,13 @@ int sum_values_unrolled(const short values[TILE_LANES]) {
 void add_values_simd(short values[TILE_LANES],
                      const short deltas[TILE_LANES]) {
     /* TODO */
-    (void)values;
-    (void)deltas;
+    __m128i vec_a = _mm_loadu_si128((const __m128i*)&values[0]);
+    __m128i vec_b = _mm_loadu_si128((const __m128i*)&deltas[0]);
+    __m128i vec_out = _mm_add_epi16(vec_a, vec_b);
+    _mm_storeu_si128((__m128i*)&values[0], vec_out);
+    for (int i = 8; i < 12; i++) {
+        values[i] += deltas[i];
+    }
 }
 
 long process_grid_optimized(Tile grid[][GRID_COLS], int rows) {

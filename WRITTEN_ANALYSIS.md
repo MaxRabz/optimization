@@ -73,6 +73,8 @@ the cmp and jmp condition are performed at every single iteration, in a once per
 
 How many `short` lanes are processed by your 128-bit SSE2 operation? Why do the final four lanes need separate scalar handling?
 
+8 of the 12 short lanes are handled by the SSE2 operation since a short is 16 bytes and there are 128 bytes in the SSE2 so that equals 8 short values. The remaining 4 would not properly fit into 128 bytes as 4*16 = 64 so the remaining 64 bytes need to be processed individually.
+
 ## 10. Final benchmark
 
 Paste your result from:
