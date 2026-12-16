@@ -46,7 +46,14 @@ void add_values_simd(short values[TILE_LANES],
 
 long process_grid_optimized(Tile grid[][GRID_COLS], int rows) {
     /* TODO */
-    (void)grid;
-    (void)rows;
-    return 0;
+    long total = 0;
+    for (int row = 0; row < rows; row++) {
+        for (int column = 0; column < GRID_COLS; column++) {
+            add_values_simd(grid[row][column].values, grid[row][column].deltas);
+            grid[row][column].checksum = sum_values_unrolled(grid[row][column].values);
+            grid[row][column].dirty = 1;
+            total += grid[row][column].checksum;
+        }
+    }
+    return total;
 }

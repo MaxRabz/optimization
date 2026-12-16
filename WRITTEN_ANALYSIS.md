@@ -84,11 +84,18 @@ make benchmark
 ```
 
 ```text
-PASTE RESULT HERE
+Naive median:     0.033579 seconds
+Optimized median: 0.003423 seconds
+Improvement:      89.8%
+PASS: performance target reached
 ```
 
 Explain which parts of the speedup come from better memory locality and which parts come from reducing instruction overhead or processing multiple values per instruction.
 
+The better memory locality comes from the more optimized loop and only doing one loop not three for updating value, checksum, and dirty bit. The instruction overhead benefit is using the simd to calculate 8 steps in one and then a small loop for the remaining 4 steps as opposed to the original loops 12. Additionally using the unrolled loop to calculate sum also saves time as that runs the loop only 3 times which in total means 7 loop runs as opposed to the original 12 which saves 5 whole runs of the loop. 
+
 ## 11. Inlining tradeoff
 
 Would inlining a tiny helper always improve the program? Explain the possible benefit and the possible instruction-cache/code-size cost discussed in lecture.
+
+inlining can help as it saves you from having to call another function which means another epilouge and prolouge and having to 16 byte aline first. This can save a decent amount of time especially if it happens many many times as those epilouges and prolouges will add up. The downside is the instuction cache and code size will expand from having the same code typed multiple lines, if the function you are inlinging is 15 steps and you use it in many places you will end up having hundreds or thousands of additional lines of code. So whether it saves time or not really boils down to how much memory do you have for additional space requirements of the extra lines of code and if you really need the small performace benefit. Both scales effect the decision in both ways so its really a judgment call the programmer must make. 
